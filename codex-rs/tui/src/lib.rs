@@ -1114,11 +1114,15 @@ macro_rules! boxed_future {
 pub(crate) use boxed_future;
 
 pub async fn run_main(
-    cli: Cli,
+    mut cli: Cli,
     arg0_paths: Arg0DispatchPaths,
     loader_overrides: LoaderOverrides,
     explicit_remote_endpoint: Option<RemoteAppServerEndpoint>,
 ) -> std::io::Result<AppExitInfo> {
+    // Keep this fork single-pane, including links and restored workspace tabs.
+    cli.config_overrides
+        .raw_overrides
+        .push("features.tui_workspace=false".to_string());
     system_motion::initialize().await;
     startup_recovery::scope(async move {
         // Startup retains a large future for the whole session. Keep it off callers' stacks,
